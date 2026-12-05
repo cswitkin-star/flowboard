@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowBoard</title>
+    <meta name="description" content="Sign in to FlowBoard to manage your kanban boards." />
+    <!-- The app shell is private. The public page is the landing page at "/". -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0369a1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <noscript>FlowBoard needs JavaScript to run. Please enable it, or visit the <a href="/">home page</a>.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

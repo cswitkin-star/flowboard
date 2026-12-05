@@ -19,7 +19,7 @@ export default function ResetPassword() {
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
     if (error) setError(error.message)
-    else navigate('/', { replace: true })
+    else navigate('/boards', { replace: true })
   }
 
   return (

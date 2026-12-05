@@ -1,0 +1,10 @@
+{
+  "name": "FlowBoard",
+  "short_name": "FlowBoard",
+  "description": "Simple, accessible kanban boards to plan work and track progress.",
+  "start_url": "/boards",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#0369a1",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

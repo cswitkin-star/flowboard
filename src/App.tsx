@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Auth from './components/Auth/Auth'
-import ResetPassword from './components/Auth/ResetPassword'
 import Navbar from './components/Navbar/Navbar'
-import BoardsPage from './pages/BoardsPage'
-import BoardPage from './pages/BoardPage'
+
+const ResetPassword = lazy(() => import('./components/Auth/ResetPassword'))
+const BoardsPage = lazy(() => import('./pages/BoardsPage'))
+const BoardPage = lazy(() => import('./pages/BoardPage'))
+
+const Loading = () => <main id="main"><p role="status" style={{ padding: 'var(--space-6)' }}>Loading…</p></main>
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -41,7 +44,7 @@ export default function App() {
     }
   }, [pathname])
 
-  if (!ready) return <main id="main"><p role="status" style={{ padding: 'var(--space-6)' }}>Loading…</p></main>
+  if (!ready) return <Loading />
 
   if (!session)
     return (
@@ -64,13 +67,15 @@ export default function App() {
         Skip to main content
       </a>
       <Navbar email={session.user.email ?? ''} />
-      <Routes>
-        <Route path="/" element={<BoardsPage />} />
-        <Route path="/boards/:boardId" element={<BoardPage />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/login" element={<Navigate to="/" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route path="/boards" element={<BoardsPage />} />
+          <Route path="/boards/:boardId" element={<BoardPage />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/login" element={<Navigate to="/boards" replace />} />
+          <Route path="*" element={<Navigate to="/boards" replace />} />
+        </Routes>
+      </Suspense>
     </>
   )
 }
