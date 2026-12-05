@@ -27,7 +27,10 @@ export default function Board({ boardId }: Props) {
     setLoadError(null)
     fetchCards(boardId)
       .then((c) => active && setCards(c))
-      .catch((e: Error) => active && setLoadError(e.message))
+      .catch((e: Error) => {
+        console.error('fetchCards failed', e)
+        if (active) setLoadError('Check your connection and try again.')
+      })
       .finally(() => active && setLoading(false))
     return () => {
       active = false
@@ -41,7 +44,8 @@ export default function Board({ boardId }: Props) {
       await op
     } catch (e) {
       setCards(previous)
-      setError(`${failMsg}: ${(e as Error).message}`)
+      console.error(failMsg, e)
+      setError(`${failMsg}. Please try again.`)
     }
   }
 
@@ -96,7 +100,7 @@ export default function Board({ boardId }: Props) {
         <p className={styles.loading}>Loading board…</p>
       ) : loadError ? (
         <div className={styles.loadError} role="alert">
-          <p>Couldn't load the cards on this board: {loadError}</p>
+          <p>Couldn't load the cards on this board. {loadError}</p>
           <Button variant="ghost" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
         </div>
       ) : (

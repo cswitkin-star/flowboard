@@ -69,7 +69,8 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
     try {
       await onSave({ title: title.trim(), description: description.trim(), priority, dueDate, column })
     } catch (err) {
-      setError(`Couldn't save your changes: ${(err as Error).message}. Your edits are still here, so try again.`)
+      console.error('save card failed', err)
+      setError("Couldn't save your changes. Your edits are still here, so try again.")
       setBusy(false)
     }
   }

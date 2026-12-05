@@ -22,7 +22,8 @@ function CreateBoardModal({ onClose, onCreated }: { onClose: () => void; onCreat
     try {
       onCreated(await createBoard(name.trim()))
     } catch (err) {
-      setError((err as Error).message)
+      console.error('createBoard failed', err)
+      setError("Couldn't create the board. Please try again.")
       setBusy(false)
     }
   }
@@ -64,7 +65,10 @@ export default function BoardsPage() {
     setError(null)
     fetchBoards()
       .then((b) => active && setBoards(b))
-      .catch((e: Error) => active && setError(`Could not load boards: ${e.message}`))
+      .catch((e: Error) => {
+        console.error('fetchBoards failed', e)
+        if (active) setError("Couldn't load your boards. Check your connection and try again.")
+      })
       .finally(() => active && setLoading(false))
     return () => {
       active = false

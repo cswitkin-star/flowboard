@@ -29,8 +29,9 @@ export default function ResetPassword() {
       <Surface elevated className={styles.card}>
         <form className={styles.form} onSubmit={submit}>
           <Field label="New password">
-            {(id) => <Input id={id} type="password" required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+            {(id) => <Input id={id} type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
           </Field>
+          <p className={styles.info}>Use at least 8 characters.</p>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <Button type="submit" block disabled={busy}>Update password</Button>
         </form>

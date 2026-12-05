@@ -85,7 +85,7 @@ export default function Auth() {
                   id={id}
                   type="password"
                   required
-                  minLength={6}
+                  minLength={8}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   placeholder="••••••••"
                   value={password}
@@ -94,6 +94,7 @@ export default function Auth() {
               )}
             </Field>
           )}
+          {mode === 'signup' && needsPassword && <p className={styles.info}>Use at least 8 characters.</p>}
           {mode === 'password' && (
             <div className={styles.forgot}>
               <Button variant="text" className={styles.linkBtn} onClick={() => { setForgot(!forgot); setMessage(null) }}>
