@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /boards
+Disallow: /login
+Disallow: /reset-password
+
+# Replace flowboard.example.com with the production domain.
+Sitemap: https://flowboard.example.com/sitemap.xml

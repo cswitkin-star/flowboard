@@ -21,11 +21,10 @@ export default function Navbar({ email }: { email: string }) {
   return (
     <header className={styles.navbar}>
       <nav className={styles.left} aria-label="Primary">
-        <Link to="/" className={styles.brand}>
+        <Link to="/boards" className={styles.brand}>
           <Logo />
           <span className={styles.brandText}>FlowBoard</span>
         </Link>
-        <Link to="/" className={styles.link}>Boards</Link>
       </nav>
       <div className={styles.right}>
         <Button variant="ghost" className={styles.themeBtn} onClick={toggle} aria-label="Dark mode" aria-pressed={theme === 'dark'}>

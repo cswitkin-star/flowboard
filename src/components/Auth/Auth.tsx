@@ -39,11 +39,11 @@ export default function Auth() {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) fail(error.message)
       } else if (mode === 'magic') {
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: origin } })
+        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${origin}/login` } })
         if (error) fail(error.message)
         else info('Check your email for a sign-in link.')
       } else {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/login` } })
         if (error) fail(error.message)
         else if (!data.session) info('Check your email for a confirmation link, then sign in.')
       }
@@ -62,8 +62,8 @@ export default function Auth() {
     <main id="main" tabIndex={-1} className={styles.page}>
       <div className={styles.brand}>
         <Logo size="lg" />
-        <h1 className={styles.name}>FlowBoard</h1>
-        <p className={styles.tagline}>{forgot ? 'Reset your password' : 'Sign in to manage your boards'}</p>
+        <h1 className={styles.name}>{forgot ? 'Reset your FlowBoard password' : 'Sign in to FlowBoard'}</h1>
+        <p className={styles.tagline}>{forgot ? 'We will email you a reset link' : 'Manage your kanban boards'}</p>
       </div>
       <Surface elevated className={styles.card}>
         <SegmentedControl
@@ -112,6 +112,9 @@ export default function Auth() {
           <Button type="submit" block disabled={busy}>{busy ? busyLabel : submitLabel}</Button>
         </form>
       </Surface>
+      <p className={styles.tagline}>
+        <a href="/" style={{ color: 'var(--color-primary)' }}>Back to the FlowBoard home page</a>
+      </p>
     </main>
   )
 }

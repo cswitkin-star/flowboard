@@ -36,7 +36,7 @@ export default function BoardPage() {
         <p style={{ margin: 0 }}>Couldn't load this board. Check your connection and try again.</p>
         <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
           <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
-          <Link to="/" style={{ color: 'var(--color-primary)' }}>Back to My Boards</Link>
+          <Link to="/boards" style={{ color: 'var(--color-primary)' }}>Back to My Boards</Link>
         </div>
       </main>
     )
@@ -44,7 +44,7 @@ export default function BoardPage() {
   if (state === 'missing')
     return (
       <main id="main" tabIndex={-1} style={{ padding: 'var(--space-6) var(--page-gutter)' }}>
-        <p>Board not found. <Link to="/" style={{ color: 'var(--color-primary)' }}>Back to My Boards</Link></p>
+        <p>Board not found. <Link to="/boards" style={{ color: 'var(--color-primary)' }}>Back to My Boards</Link></p>
       </main>
     )
 

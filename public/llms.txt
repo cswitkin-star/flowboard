@@ -1,0 +1,17 @@
+# FlowBoard
+
+> FlowBoard is a free, simple kanban board app. Create boards, move cards through To Do, In Progress and Done columns with drag and drop, and set priorities and due dates. It works with keyboard and screen readers and has a light and a dark theme.
+
+## Key pages
+
+- [Home](https://flowboard.example.com/): what FlowBoard is, its features and answers to common questions
+- [Sign in or create an account](https://flowboard.example.com/login): password, magic link or sign up
+
+## Facts
+
+- Kanban boards with columns and cards
+- Drag-and-drop card ordering, with keyboard alternatives
+- Card priority (high, medium, low) and descriptions
+- Light and dark themes
+- Built to WCAG 2.2 AA accessibility guidelines
+- Sign in with email and password or a one-time magic link
