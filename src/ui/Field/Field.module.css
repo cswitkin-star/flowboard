@@ -18,7 +18,7 @@
   width: 100%;
   min-height: 46px;
   padding: 10px var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -26,6 +26,9 @@
   line-height: var(--text-md-lh);
 }
 .control::placeholder { color: var(--color-text-muted); }
-.control:focus { outline: none; background: var(--color-focus-bg); border-color: var(--color-focus-ring); }
+.control:focus { background: var(--color-focus-bg); border-color: var(--color-focus-ring); }
+.control[aria-invalid='true'] { border-color: var(--color-danger); }
+.hint { font-size: var(--text-xs); line-height: var(--text-xs-lh); letter-spacing: 0; color: var(--color-text-muted); }
+.error { font-size: var(--text-sm); line-height: var(--text-sm-lh); letter-spacing: var(--tracking-sm); color: var(--color-danger); }
 .textarea { min-height: 80px; padding: var(--space-2) var(--space-3); resize: vertical; }
 .select { appearance: auto; min-height: 42px; padding-top: 8px; padding-bottom: 8px; }

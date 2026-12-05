@@ -14,9 +14,10 @@ interface Props {
   onDragStart: (id: string) => void
   onDragEnd: () => void
   onDrop: (column: ColumnId) => void
+  onMove: (card: CardData, direction: -1 | 1) => void
 }
 
-export default function Column({ id, label, cards, draggingId, onAdd, onOpen, onDragStart, onDragEnd, onDrop }: Props) {
+export default function Column({ id, label, cards, draggingId, onAdd, onOpen, onDragStart, onDragEnd, onDrop, onMove }: Props) {
   const [over, setOver] = useState(false)
 
   return (
@@ -40,18 +41,22 @@ export default function Column({ id, label, cards, draggingId, onAdd, onOpen, on
     >
       <div className={styles.header}>
         <h2 className={styles.title}>{label}</h2>
-        <Pill>{cards.length}</Pill>
+        <Pill>{cards.length}<span className="sr-only"> {cards.length === 1 ? 'card' : 'cards'}</span></Pill>
       </div>
-      <div className={styles.cards}>
-        {cards.length === 0 ? (
+      {cards.length === 0 ? (
+        <div className={styles.cards}>
           <EmptyState>Drop a card here or add one below</EmptyState>
-        ) : (
-          cards.map((c) => (
-            <Card key={c.id} card={c} dragging={draggingId === c.id} onOpen={onOpen} onDragStart={onDragStart} onDragEnd={onDragEnd} />
-          ))
-        )}
-      </div>
-      <button type="button" className={styles.add} onClick={() => onAdd(id)}>
+        </div>
+      ) : (
+        <ul className={styles.cards}>
+          {cards.map((c) => (
+            <li key={c.id} className={styles.item}>
+              <Card card={c} dragging={draggingId === c.id} onOpen={onOpen} onDragStart={onDragStart} onDragEnd={onDragEnd} onMove={onMove} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className={styles.add} data-add={id} onClick={() => onAdd(id)}>
         <Icon name="plus-16" />
         Add card
       </button>

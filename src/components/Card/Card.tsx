@@ -9,18 +9,27 @@ interface Props {
   onOpen: (card: CardData) => void
   onDragStart: (id: string) => void
   onDragEnd: () => void
+  /** Keyboard alternative to dragging: move one column left (-1) or right (1). */
+  onMove: (card: CardData, direction: -1 | 1) => void
 }
 
-export default function Card({ card, dragging, onOpen, onDragStart, onDragEnd }: Props) {
+export default function Card({ card, dragging, onOpen, onDragStart, onDragEnd, onMove }: Props) {
   return (
     <div
       className={styles.card}
       data-dragging={dragging || undefined}
+      data-card-id={card.id}
+      aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
       role="button"
       tabIndex={0}
       draggable
       onClick={() => onOpen(card)}
       onKeyDown={(e) => {
+        if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          e.preventDefault()
+          onMove(card, e.key === 'ArrowLeft' ? -1 : 1)
+          return
+        }
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onOpen(card)

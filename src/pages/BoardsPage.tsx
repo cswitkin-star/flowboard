@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button, Field, Input, Modal, Surface } from '../ui'
 import { createBoard, fetchBoards } from '../supabase'
 import { formatCreated } from '../format'
+import { useDocumentTitle } from '../useDocumentTitle'
 import type { Board } from '../types'
 import styles from './BoardsPage.module.css'
 
@@ -10,11 +11,13 @@ function CreateBoardModal({ onClose, onCreated }: { onClose: () => void; onCreat
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | null>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim()) {
-      setError('Give the board a name.')
+      setNameError('Give the board a name.')
+      e.currentTarget.querySelector('input')?.focus()
       return
     }
     setBusy(true)
@@ -43,8 +46,8 @@ function CreateBoardModal({ onClose, onCreated }: { onClose: () => void; onCreat
         </>
       }
     >
-      <Field label="Board name">
-        {(id) => <Input id={id} maxLength={100} placeholder="e.g. Product Roadmap" value={name} onChange={(e) => { setName(e.target.value); setError(null) }} />}
+      <Field label="Board name" required error={nameError}>
+        {(id, a11y) => <Input id={id} {...a11y} maxLength={100} placeholder="e.g. Product Roadmap" value={name} onChange={(e) => { setName(e.target.value); setNameError(null); setError(null) }} />}
       </Field>
     </Modal>
   )
@@ -56,6 +59,7 @@ export default function BoardsPage() {
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
+  useDocumentTitle('My Boards')
 
   const [attempt, setAttempt] = useState(0)
 
@@ -76,7 +80,7 @@ export default function BoardsPage() {
   }, [attempt])
 
   return (
-    <main className={styles.page}>
+    <main id="main" tabIndex={-1} className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>My Boards</h1>
         <Button variant="accent" icon="plus-18" onClick={() => setCreating(true)}>New Board</Button>
@@ -88,7 +92,7 @@ export default function BoardsPage() {
         </div>
       )}
       {loading ? (
-        <p className={styles.muted}>Loading boards…</p>
+        <p className={styles.muted} role="status">Loading boards…</p>
       ) : boards.length === 0 && !error ? (
         <p className={styles.muted}>No boards yet. Create your first one.</p>
       ) : (

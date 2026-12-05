@@ -1,7 +1,7 @@
 export { cx } from './cx'
 export { default as Button } from './Button/Button'
 export { default as IconButton } from './Button/IconButton'
-export { Field, Input, Textarea, Select } from './Field/Field'
+export { Field, Input, Textarea, Select, type FieldA11y } from './Field/Field'
 export { default as Modal } from './Modal/Modal'
 export { default as Pill } from './Pill/Pill'
 export { default as SegmentedControl } from './SegmentedControl/SegmentedControl'

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Field, Input, Logo, SegmentedControl, Surface } from '../../ui'
 import { supabase } from '../../supabase'
+import { useDocumentTitle } from '../../useDocumentTitle'
 import styles from './Auth.module.css'
 
 type Mode = 'password' | 'magic' | 'signup'
@@ -20,6 +21,7 @@ export default function Auth() {
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
 
   const origin = window.location.origin
+  useDocumentTitle(forgot ? 'Reset password' : 'Sign in')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -57,7 +59,7 @@ export default function Auth() {
   const submitLabel = forgot ? 'Send reset link' : mode === 'password' ? 'Sign in' : mode === 'magic' ? 'Send magic link' : 'Create account'
 
   return (
-    <main className={styles.page}>
+    <main id="main" tabIndex={-1} className={styles.page}>
       <div className={styles.brand}>
         <Logo size="lg" />
         <h1 className={styles.name}>FlowBoard</h1>
@@ -79,10 +81,11 @@ export default function Auth() {
             {(id) => <Input id={id} type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />}
           </Field>
           {needsPassword && (
-            <Field label="Password">
-              {(id) => (
+            <Field label="Password" hint={mode === 'signup' ? 'Use at least 8 characters.' : undefined}>
+              {(id, a11y) => (
                 <Input
                   id={id}
+                  {...a11y}
                   type="password"
                   required
                   minLength={8}
@@ -94,7 +97,6 @@ export default function Auth() {
               )}
             </Field>
           )}
-          {mode === 'signup' && needsPassword && <p className={styles.info}>Use at least 8 characters.</p>}
           {mode === 'password' && (
             <div className={styles.forgot}>
               <Button variant="text" className={styles.linkBtn} onClick={() => { setForgot(!forgot); setMessage(null) }}>

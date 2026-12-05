@@ -20,6 +20,7 @@ export default function Board({ boardId }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [modal, setModal] = useState<ModalState>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
     let active = true
@@ -73,19 +74,37 @@ export default function Board({ boardId }: Props) {
     if (!modal?.card) return
     const id = modal.card.id
     const previous = cards
+    const column = modal.card.column
     setCards((cs) => cs.filter((c) => c.id !== id))
     setModal(null)
+    setAnnouncement('Card deleted')
+    // The deleted card held focus; send it somewhere sensible instead of losing it.
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-add="${column}"]`)?.focus(), 0)
     void persist(previous, deleteCard(id), 'Could not delete card')
+  }
+
+  const moveTo = (id: string, column: ColumnId) => {
+    const card = cards.find((c) => c.id === id)
+    if (!card || card.column === column) return
+    const previous = cards
+    setCards((cs) => cs.map((c) => (c.id === id ? { ...c, column } : c)))
+    setAnnouncement(`Moved "${card.title}" to ${COLUMNS.find((c) => c.id === column)?.label ?? column}`)
+    void persist(previous, updateCard(id, { column }), 'Could not move card')
   }
 
   const drop = (column: ColumnId) => {
     const id = draggingId
     setDraggingId(null)
-    const card = cards.find((c) => c.id === id)
-    if (!id || !card || card.column === column) return
-    const previous = cards
-    setCards((cs) => cs.map((c) => (c.id === id ? { ...c, column } : c)))
-    void persist(previous, updateCard(id, { column }), 'Could not move card')
+    if (id) moveTo(id, column)
+  }
+
+  // Keyboard alternative to drag-and-drop (WCAG 2.1.1 / 2.5.7): Shift+Left/Right on a focused card.
+  const moveByKey = (card: CardData, direction: -1 | 1) => {
+    const target = COLUMNS[COLUMNS.findIndex((c) => c.id === card.column) + direction]
+    if (!target) return
+    moveTo(card.id, target.id)
+    // The card re-mounts in its new column, so put focus back on it.
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-card-id="${card.id}"]`)?.focus(), 0)
   }
 
   return (
@@ -97,7 +116,7 @@ export default function Board({ boardId }: Props) {
         </div>
       )}
       {loading ? (
-        <p className={styles.loading}>Loading board…</p>
+        <p className={styles.loading} role="status">Loading board…</p>
       ) : loadError ? (
         <div className={styles.loadError} role="alert">
           <p>Couldn't load the cards on this board. {loadError}</p>
@@ -117,10 +136,12 @@ export default function Board({ boardId }: Props) {
               onDragStart={setDraggingId}
               onDragEnd={() => setDraggingId(null)}
               onDrop={drop}
+              onMove={moveByKey}
             />
           ))}
         </div>
       )}
+      <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
       {modal && (
         <CardModal
           card={modal.card}

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Auth from './components/Auth/Auth'
@@ -12,6 +12,8 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const firstRender = useRef(true)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -25,7 +27,21 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [navigate])
 
-  if (!ready) return <p style={{ padding: 'var(--space-6)' }}>Loading…</p>
+  // After navigating, move focus to the new page's heading so keyboard and screen-reader users
+  // land at the top of the new content instead of staying on the (now gone) link (WCAG 2.4.3).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const target = document.querySelector<HTMLElement>('main h1') ?? document.getElementById('main')
+    if (target) {
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+    }
+  }, [pathname])
+
+  if (!ready) return <main id="main"><p role="status" style={{ padding: 'var(--space-6)' }}>Loading…</p></main>
 
   if (!session)
     return (
@@ -37,6 +53,16 @@ export default function App() {
 
   return (
     <>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       <Navbar email={session.user.email ?? ''} />
       <Routes>
         <Route path="/" element={<BoardsPage />} />

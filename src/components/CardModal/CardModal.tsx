@@ -30,6 +30,7 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
   const [discarding, setDiscarding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | null>(null)
 
   const initial = {
     title: card?.title ?? '',
@@ -60,7 +61,8 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
     e.preventDefault()
     if (busy) return
     if (!title.trim()) {
-      setError('Give the card a name.')
+      setNameError('Give the card a name.')
+      e.currentTarget.querySelector('input')?.focus()
       return
     }
     setBusy(true)
@@ -79,16 +81,16 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
     <>
       {discarding ? (
         <span className={styles.confirm}>
-          <span>Discard your changes?</span>
+          <span role="alert">Discard your changes?</span>
           <Button variant="danger-text" onClick={onClose}>Discard</Button>
-          <Button variant="text" onClick={() => setDiscarding(false)}>Keep editing</Button>
+          <Button variant="text" autoFocus onClick={() => setDiscarding(false)}>Keep editing</Button>
         </span>
       ) : card && onDelete ? (
         confirming ? (
           <span className={styles.confirm}>
-            <span>Delete this card?</span>
+            <span role="alert">Delete this card?</span>
             <Button variant="danger-text" onClick={onDelete}>Yes, delete</Button>
-            <Button variant="text" onClick={() => setConfirming(false)}>Keep</Button>
+            <Button variant="text" autoFocus onClick={() => setConfirming(false)}>Keep</Button>
           </span>
         ) : (
           <Button variant="danger-text" className={styles.deleteBtn} onClick={() => setConfirming(true)}>Delete card</Button>
@@ -106,8 +108,8 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
   return (
     <Modal title="Card" onClose={requestClose} onSubmit={submit} footer={footer}>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <Field label="Name">
-        {(id) => <Input id={id} maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => { setTitle(e.target.value); setError(null) }} />}
+      <Field label="Name" required error={nameError}>
+        {(id, a11y) => <Input id={id} {...a11y} maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => { setTitle(e.target.value); setNameError(null); setError(null) }} />}
       </Field>
       <Field label="Description" labelStyle="caps">
         {(id) => <Textarea id={id} maxLength={2000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />}

@@ -17,7 +17,8 @@
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-sm);
 }
-.cards { display: flex; flex-direction: column; gap: var(--space-2); min-height: 46px; }
+.cards { display: flex; flex-direction: column; gap: var(--space-2); min-height: 46px; margin: 0; padding: 0; list-style: none; }
+.item { min-width: 0; }
 .add {
   display: flex;
   align-items: center;
