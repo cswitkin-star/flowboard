@@ -5,6 +5,8 @@
   padding: var(--space-6) var(--page-gutter);
 }
 .loading { padding: var(--space-6) var(--page-gutter); color: var(--color-text-muted); }
+.loadError { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-6) var(--page-gutter); color: var(--color-text-muted); }
+.loadError p { margin: 0; }
 .error {
   display: flex;
   align-items: center;

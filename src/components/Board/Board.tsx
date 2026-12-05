@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { COLUMNS, type CardData, type ColumnId } from '../../types'
 import { deleteCard, fetchCards, insertCard, updateCard } from '../../supabase'
+import { Button } from '../../ui'
 import Column from '../Column/Column'
 import CardModal, { type CardDraft } from '../CardModal/CardModal'
 import styles from './Board.module.css'
@@ -15,20 +16,23 @@ export default function Board({ boardId }: Props) {
   const [cards, setCards] = useState<CardData[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [modal, setModal] = useState<ModalState>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
     setLoading(true)
+    setLoadError(null)
     fetchCards(boardId)
       .then((c) => active && setCards(c))
-      .catch((e: Error) => active && setError(`Could not load cards: ${e.message}`))
+      .catch((e: Error) => active && setLoadError(e.message))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [boardId])
+  }, [boardId, attempt])
 
   // Optimistic update: apply locally, persist, and roll back to `previous` on failure.
   const persist = async (previous: CardData[], op: Promise<void>, failMsg: string) => {
@@ -41,20 +45,25 @@ export default function Board({ boardId }: Props) {
     }
   }
 
-  const save = (draft: CardDraft) => {
-    if (!modal) return
-    const previous = cards
-    if (modal.card) {
-      const id = modal.card.id
-      setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...draft } : c)))
-      void persist(previous, updateCard(id, draft), 'Could not save changes')
-    } else {
-      const card: CardData = { ...draft, id: crypto.randomUUID(), boardId }
-      setCards((cs) => [...cs, card])
-      void persist(previous, insertCard(card), 'Could not create card')
-    }
-    setModal(null)
-  }
+  // Saves from the modal wait for the server: on failure the error is rethrown so the
+  // modal stays open with the user's draft intact, instead of closing and losing it.
+  const save = useCallback(
+    async (draft: CardDraft) => {
+      if (!modal) return
+      setError(null)
+      if (modal.card) {
+        const id = modal.card.id
+        await updateCard(id, draft)
+        setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...draft } : c)))
+      } else {
+        const card: CardData = { ...draft, id: crypto.randomUUID(), boardId }
+        await insertCard(card)
+        setCards((cs) => [...cs, card])
+      }
+      setModal(null)
+    },
+    [modal, boardId],
+  )
 
   const remove = () => {
     if (!modal?.card) return
@@ -85,6 +94,11 @@ export default function Board({ boardId }: Props) {
       )}
       {loading ? (
         <p className={styles.loading}>Loading board…</p>
+      ) : loadError ? (
+        <div className={styles.loadError} role="alert">
+          <p>Couldn't load the cards on this board: {loadError}</p>
+          <Button variant="ghost" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+        </div>
       ) : (
         <div className={styles.columns}>
           {COLUMNS.map((col) => (

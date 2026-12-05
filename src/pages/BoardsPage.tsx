@@ -13,7 +13,10 @@ function CreateBoardModal({ onClose, onCreated }: { onClose: () => void; onCreat
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return
+    if (!name.trim()) {
+      setError('Give the board a name.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -40,7 +43,7 @@ function CreateBoardModal({ onClose, onCreated }: { onClose: () => void; onCreat
       }
     >
       <Field label="Board name">
-        {(id) => <Input id={id} required maxLength={100} placeholder="e.g. Product Roadmap" value={name} onChange={(e) => setName(e.target.value)} />}
+        {(id) => <Input id={id} maxLength={100} placeholder="e.g. Product Roadmap" value={name} onChange={(e) => { setName(e.target.value); setError(null) }} />}
       </Field>
     </Modal>
   )
@@ -53,8 +56,12 @@ export default function BoardsPage() {
   const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
 
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let active = true
+    setLoading(true)
+    setError(null)
     fetchBoards()
       .then((b) => active && setBoards(b))
       .catch((e: Error) => active && setError(`Could not load boards: ${e.message}`))
@@ -62,7 +69,7 @@ export default function BoardsPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [attempt])
 
   return (
     <main className={styles.page}>
@@ -70,7 +77,12 @@ export default function BoardsPage() {
         <h1 className={styles.title}>My Boards</h1>
         <Button variant="accent" icon="plus-18" onClick={() => setCreating(true)}>New Board</Button>
       </div>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && (
+        <div role="alert">
+          <p className={styles.error}>{error}</p>
+          <Button variant="ghost" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+        </div>
+      )}
       {loading ? (
         <p className={styles.muted}>Loading boards…</p>
       ) : boards.length === 0 && !error ? (

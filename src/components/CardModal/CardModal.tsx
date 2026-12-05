@@ -14,7 +14,8 @@ export interface CardDraft {
 interface Props {
   card: CardData | null
   defaultColumn: ColumnId
-  onSave: (draft: CardDraft) => void
+  /** Resolves when the card is saved (modal then closes); rejects to keep the modal open. */
+  onSave: (draft: CardDraft) => Promise<void>
   onDelete?: () => void
   onClose: () => void
 }
@@ -26,16 +27,62 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
   const [dueDate, setDueDate] = useState(card?.dueDate ?? '')
   const [column, setColumn] = useState<ColumnId>(card?.column ?? defaultColumn)
   const [confirming, setConfirming] = useState(false)
+  const [discarding, setDiscarding] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const submit = (e: FormEvent) => {
+  const initial = {
+    title: card?.title ?? '',
+    description: card?.description ?? '',
+    priority: card?.priority ?? 'Medium',
+    dueDate: card?.dueDate ?? '',
+    column: card?.column ?? defaultColumn,
+  }
+  const dirty =
+    title !== initial.title ||
+    description !== initial.description ||
+    priority !== initial.priority ||
+    dueDate !== initial.dueDate ||
+    column !== initial.column
+
+  // Closing with unsaved edits asks first instead of silently discarding them.
+  const requestClose = () => {
+    if (busy) return
+    if (dirty) {
+      setConfirming(false)
+      setDiscarding(true)
+    } else {
+      onClose()
+    }
+  }
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim()) return
-    onSave({ title: title.trim(), description: description.trim(), priority, dueDate, column })
+    if (busy) return
+    if (!title.trim()) {
+      setError('Give the card a name.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    setDiscarding(false)
+    try {
+      await onSave({ title: title.trim(), description: description.trim(), priority, dueDate, column })
+    } catch (err) {
+      setError(`Couldn't save your changes: ${(err as Error).message}. Your edits are still here, so try again.`)
+      setBusy(false)
+    }
   }
 
   const footer = (
     <>
-      {card && onDelete ? (
+      {discarding ? (
+        <span className={styles.confirm}>
+          <span>Discard your changes?</span>
+          <Button variant="danger-text" onClick={onClose}>Discard</Button>
+          <Button variant="text" onClick={() => setDiscarding(false)}>Keep editing</Button>
+        </span>
+      ) : card && onDelete ? (
         confirming ? (
           <span className={styles.confirm}>
             <span>Delete this card?</span>
@@ -49,16 +96,17 @@ export default function CardModal({ card, defaultColumn, onSave, onDelete, onClo
         <span />
       )}
       <div className={styles.actions}>
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button type="submit">Save</Button>
+        <Button variant="ghost" onClick={requestClose}>Cancel</Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
       </div>
     </>
   )
 
   return (
-    <Modal title="Card" onClose={onClose} onSubmit={submit} footer={footer}>
+    <Modal title="Card" onClose={requestClose} onSubmit={submit} footer={footer}>
+      {error && <p className={styles.error} role="alert">{error}</p>}
       <Field label="Name">
-        {(id) => <Input id={id} required maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => setTitle(e.target.value)} />}
+        {(id) => <Input id={id} maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => { setTitle(e.target.value); setError(null) }} />}
       </Field>
       <Field label="Description" labelStyle="caps">
         {(id) => <Textarea id={id} maxLength={2000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />}

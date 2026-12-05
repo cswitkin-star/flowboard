@@ -13,6 +13,10 @@ interface Props {
 
 export default function Modal({ title, onClose, onSubmit, children, footer }: Props) {
   const panelRef = useRef<HTMLElement | null>(null)
+  // Keep the latest onClose in a ref so callers can pass inline closures without
+  // re-running the focus effect (which would steal focus while the user types).
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -23,7 +27,7 @@ export default function Modal({ title, onClose, onSubmit, children, footer }: Pr
     ;(first ?? focusables()[0])?.focus()
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
       if (e.key === 'Tab') {
         const f = focusables()
         if (!f.length) return
@@ -40,7 +44,7 @@ export default function Modal({ title, onClose, onSubmit, children, footer }: Pr
       document.body.style.overflow = ''
       previous?.focus()
     }
-  }, [onClose])
+  }, [])
 
   const body = (
     <>

@@ -28,26 +28,32 @@ export default function Auth() {
     const fail = (m: string) => setMessage({ text: m, error: true })
     const info = (m: string) => setMessage({ text: m, error: false })
 
-    if (forgot) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/reset-password` })
-      if (error) fail(error.message)
-      else info('If that email has an account, a reset link is on its way.')
-    } else if (mode === 'password') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) fail(error.message)
-    } else if (mode === 'magic') {
-      const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: origin } })
-      if (error) fail(error.message)
-      else info('Check your email for a sign-in link.')
-    } else {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin } })
-      if (error) fail(error.message)
-      else if (!data.session) info('Check your email for a confirmation link, then sign in.')
+    try {
+      if (forgot) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/reset-password` })
+        if (error) fail(error.message)
+        else info('If that email has an account, a reset link is on its way.')
+      } else if (mode === 'password') {
+        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) fail(error.message)
+      } else if (mode === 'magic') {
+        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: origin } })
+        if (error) fail(error.message)
+        else info('Check your email for a sign-in link.')
+      } else {
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin } })
+        if (error) fail(error.message)
+        else if (!data.session) info('Check your email for a confirmation link, then sign in.')
+      }
+    } catch {
+      fail("Couldn't reach the server. Check your connection and try again.")
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   const needsPassword = !forgot && mode !== 'magic'
+  const busyLabel = forgot ? 'Sending…' : mode === 'password' ? 'Signing in…' : mode === 'magic' ? 'Sending…' : 'Creating account…'
   const submitLabel = forgot ? 'Send reset link' : mode === 'password' ? 'Sign in' : mode === 'magic' ? 'Send magic link' : 'Create account'
 
   return (
@@ -100,7 +106,7 @@ export default function Auth() {
               {message.text}
             </p>
           )}
-          <Button type="submit" block disabled={busy}>{submitLabel}</Button>
+          <Button type="submit" block disabled={busy}>{busy ? busyLabel : submitLabel}</Button>
         </form>
       </Surface>
     </main>
