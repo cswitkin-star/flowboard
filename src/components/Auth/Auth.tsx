@@ -1,0 +1,108 @@
+import { useState, type FormEvent } from 'react'
+import { Button, Field, Input, Logo, SegmentedControl, Surface } from '../../ui'
+import { supabase } from '../../supabase'
+import styles from './Auth.module.css'
+
+type Mode = 'password' | 'magic' | 'signup'
+
+const TABS: { value: Mode; label: string }[] = [
+  { value: 'password', label: 'Password' },
+  { value: 'magic', label: 'Magic link' },
+  { value: 'signup', label: 'Sign up' },
+]
+
+export default function Auth() {
+  const [mode, setMode] = useState<Mode>('password')
+  const [forgot, setForgot] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+
+  const origin = window.location.origin
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage(null)
+    const fail = (m: string) => setMessage({ text: m, error: true })
+    const info = (m: string) => setMessage({ text: m, error: false })
+
+    if (forgot) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/reset-password` })
+      if (error) fail(error.message)
+      else info('If that email has an account, a reset link is on its way.')
+    } else if (mode === 'password') {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) fail(error.message)
+    } else if (mode === 'magic') {
+      const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: origin } })
+      if (error) fail(error.message)
+      else info('Check your email for a sign-in link.')
+    } else {
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin } })
+      if (error) fail(error.message)
+      else if (!data.session) info('Check your email for a confirmation link, then sign in.')
+    }
+    setBusy(false)
+  }
+
+  const needsPassword = !forgot && mode !== 'magic'
+  const submitLabel = forgot ? 'Send reset link' : mode === 'password' ? 'Sign in' : mode === 'magic' ? 'Send magic link' : 'Create account'
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.brand}>
+        <Logo size="lg" />
+        <h1 className={styles.name}>FlowBoard</h1>
+        <p className={styles.tagline}>{forgot ? 'Reset your password' : 'Sign in to manage your boards'}</p>
+      </div>
+      <Surface elevated className={styles.card}>
+        <SegmentedControl
+          label="Sign-in method"
+          options={TABS}
+          value={mode}
+          onChange={(m) => {
+            setMode(m)
+            setForgot(false)
+            setMessage(null)
+          }}
+        />
+        <form className={styles.form} onSubmit={submit}>
+          <Field label="Email Address">
+            {(id) => <Input id={id} type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />}
+          </Field>
+          {needsPassword && (
+            <Field label="Password">
+              {(id) => (
+                <Input
+                  id={id}
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              )}
+            </Field>
+          )}
+          {mode === 'password' && (
+            <div className={styles.forgot}>
+              <Button variant="text" className={styles.linkBtn} onClick={() => { setForgot(!forgot); setMessage(null) }}>
+                {forgot ? 'Back to sign in' : 'Forgot password?'}
+              </Button>
+            </div>
+          )}
+          {message && (
+            <p className={message.error ? styles.error : styles.info} role={message.error ? 'alert' : 'status'}>
+              {message.text}
+            </p>
+          )}
+          <Button type="submit" block disabled={busy}>{submitLabel}</Button>
+        </form>
+      </Surface>
+    </main>
+  )
+}

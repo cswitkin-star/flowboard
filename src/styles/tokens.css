@@ -1,0 +1,136 @@
+/* Design tokens derived from the FlowBoard Figma file.
+   Tiers: primitives -> semantic. Components use semantic tokens only. */
+:root {
+  color-scheme: light;
+
+  /* Primitives */
+  --blue-700: #0369a1;
+  --blue-800: #075985;
+  --purple-500: #8a38f5;
+  --purple-600: #7a2ae0;
+  --indigo-100: #e0e7ff;
+  --indigo-500: #6366f1;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-500: #717182;
+  --gray-950: #0a0a0a;
+  --red-600: #d4183d;
+  --white: #ffffff;
+
+  /* Semantic color */
+  --color-bg: var(--gray-50);
+  --color-bg-muted: var(--gray-100);
+  --color-surface: var(--white);
+  --color-surface-raised: var(--white);
+  --color-text: var(--gray-950);
+  --color-text-muted: var(--gray-500);
+  --color-text-on-primary: var(--white);
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-strong: rgba(0, 0, 0, 0.2);
+  --color-primary: var(--blue-700);
+  --color-primary-hover: var(--blue-800);
+  --color-accent: var(--purple-500);
+  --color-accent-hover: var(--purple-600);
+  --color-danger: var(--red-600);
+  --color-focus-bg: var(--indigo-100);
+  --color-focus-ring: var(--blue-700);
+  --color-avatar: var(--indigo-500);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-drop-bg: #dbeafe;
+  --color-pill-bg: var(--white);
+
+  /* Priority */
+  --priority-high-bg: #fde2e2;
+  --priority-high-fg: #b42318;
+  --priority-medium-bg: #fef0c7;
+  --priority-medium-fg: #93370d;
+  --priority-low-bg: #d3f8df;
+  --priority-low-fg: #166534;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadow */
+  --shadow-card: 0 10px 7.5px rgba(0, 0, 0, 0.1), 0 4px 3px rgba(0, 0, 0, 0.1);
+  --shadow-modal: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+  --shadow-toggle: 0 1px 1.5px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.1);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 12px;
+  --text-xs-lh: 16px;
+  --text-sm: 14px;
+  --text-sm-lh: 20px;
+  --text-md: 16px;
+  --text-md-lh: 24px;
+  --text-lg: 18px;
+  --text-lg-lh: 28px;
+  --text-xl: 24px;
+  --text-xl-lh: 32px;
+  --tracking-sm: -0.1504px;
+  --tracking-md: -0.3125px;
+  --tracking-lg: -0.4395px;
+  --tracking-label: 0.3px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Layout */
+  --container-max: 1280px;
+  --page-gutter: 16px;
+  --control-height: 44px;
+  --navbar-height: 65px;
+  --column-width: 300px;
+}
+
+@media (min-width: 768px) {
+  :root { --page-gutter: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --page-gutter: 32px; }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b0f14;
+  --color-bg-muted: #161c25;
+  --color-surface: #11161d;
+  --color-surface-raised: #1a212b;
+  --color-text: #f3f4f6;
+  --color-text-muted: #9aa3b2;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-border-strong: rgba(255, 255, 255, 0.24);
+  --color-primary: #0ea5e9;
+  --color-primary-hover: #38bdf8;
+  --color-text-on-primary: #04121c;
+  --color-accent: #a56bff;
+  --color-accent-hover: #b88aff;
+  --color-danger: #f97066;
+  --color-focus-bg: #1e2a52;
+  --color-focus-ring: #38bdf8;
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --color-drop-bg: #12304a;
+  --color-pill-bg: #11161d;
+  --priority-high-bg: #4a1d1d;
+  --priority-high-fg: #fda29b;
+  --priority-medium-bg: #4a3512;
+  --priority-medium-fg: #fedf89;
+  --priority-low-bg: #123524;
+  --priority-low-fg: #75e0a7;
+  --shadow-card: 0 10px 20px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 20px 30px rgba(0, 0, 0, 0.6);
+  --shadow-toggle: 0 1px 2px rgba(0, 0, 0, 0.6);
+}

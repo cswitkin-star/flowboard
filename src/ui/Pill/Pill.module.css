@@ -1,0 +1,14 @@
+.pill {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-lh);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.count { background: var(--color-pill-bg); color: var(--color-text-muted); }
+.high { background: var(--priority-high-bg); color: var(--priority-high-fg); font-weight: var(--weight-medium); }
+.medium { background: var(--priority-medium-bg); color: var(--priority-medium-fg); font-weight: var(--weight-medium); }
+.low { background: var(--priority-low-bg); color: var(--priority-low-fg); font-weight: var(--weight-medium); }

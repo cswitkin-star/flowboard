@@ -1,0 +1,8 @@
+.row { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.actions { display: flex; flex-direction: column-reverse; gap: var(--space-3); }
+.confirm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: var(--text-sm); line-height: var(--text-sm-lh); letter-spacing: var(--tracking-sm); color: var(--color-danger); }
+.deleteBtn { min-height: 44px; align-self: center; }
+@media (min-width: 480px) {
+  .row { grid-template-columns: 1fr 1fr; }
+  .actions { flex-direction: row; align-items: center; }
+}
